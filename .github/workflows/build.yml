@@ -9,6 +9,11 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.10' }
-      - run: gradle packageExe
+      - run: |
+          Get-ChildItem *.zip | ForEach-Object { Expand-Archive $_ -DestinationPath . -Force }
+          $f = Get-ChildItem -Recurse -Filter settings.gradle.kts | Select-Object -First 1
+          if (!$f) { Get-ChildItem -Recurse -Name; throw "Project files are missing from the repository" }
+          Set-Location $f.DirectoryName
+          gradle packageExe
       - uses: actions/upload-artifact@v4
-        with: { name: NeonFocus-exe, path: build/compose/binaries/main/exe/*.exe }
+        with: { name: NeonFocus-exe, path: '**/build/compose/binaries/main/exe/*.exe' }
